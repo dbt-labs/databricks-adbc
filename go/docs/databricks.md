@@ -119,12 +119,13 @@ Examples:
 ### Authentication Options
 
 `databricks.auth_type`
-: **Values:** `pat`, `oauth-m2m`, `oidc`, `azure-client-secret`. **Default:** (empty, inferred from the options that are set)
+: **Values:** `pat`, `oauth-m2m`, `external-browser`, `oidc`, `azure-client-secret`. **Default:** (empty, inferred from the options that are set)
 
   How to authenticate.
 
   - `pat`: personal access token. Requires `databricks.access_token`.
   - `oauth-m2m`: OAuth machine-to-machine. Requires `databricks.oauth.client_id` and `databricks.oauth.client_secret`.
+  - `external-browser`: OAuth user-to-machine (U2M) login through the system browser. The driver prints the login URL to stderr and tries to open it, then waits for the redirect on `localhost:8020` (or on `databricks.oauth.redirect_url` when set). The token is kept in the operating system's keyring (see `databricks.oauth.token_cache`), so a later process reuses it and signs in again only when the identity provider rejects its refresh token. Optional: `databricks.oauth.client_id` (your own OAuth app; default: the built-in client of the cloud), `databricks.oauth.scopes`, `databricks.oauth.redirect_url`, `databricks.oauth.token_cache` and `databricks.oauth.external_browser.timeout`. It is never inferred: set `databricks.auth_type` explicitly. Logins in one process take turns. A login in another process fails if it needs the same redirect port while that one is in use.
   - `oidc`: OIDC token federation. The ID token is exchanged for a Databricks token. It is read from the file named by `databricks.oidc.token_filepath` if that is set, and otherwise from the `DATABRICKS_OIDC_TOKEN` environment variable (or the variable named by `DATABRICKS_OIDC_TOKEN_ENV`). Requires `databricks.oidc.client_id`.
   - `azure-client-secret`: Microsoft Entra ID service principal on Azure Databricks. Requires `databricks.azure.client_id`, `databricks.azure.client_secret` and `databricks.azure.tenant_id`.
 
@@ -133,7 +134,25 @@ Examples:
 `databricks.oauth.scopes`
 : **Values:** space- or comma-separated scope names, such as `sql` or `sql offline_access`. **Default:** (empty, requests `all-apis`)
 
-  The scopes `oauth-m2m` requests. Set it when the service principal is limited to specific scopes and cannot log in to `all-apis`.
+  The scopes `oauth-m2m` and `external-browser` request. For `oauth-m2m`, set it when the service principal is limited to specific scopes and cannot log in to `all-apis`. For `external-browser`, `offline_access` and the cloud's SQL scope are always added.
+
+`databricks.oauth.redirect_url`
+: **Values:** a loopback address with a port, such as `localhost:9000` or `http://localhost:9000/callback`. **Default:** `localhost:8020`
+
+  Where `external-browser` login listens for the redirect. Use it when port 8020 is taken or your OAuth app registers another redirect. The same URL must be registered on the OAuth app.
+
+`databricks.oauth.token_cache`
+: **Values:** `keyring` or `memory`. **Default:** `keyring`
+
+  Where `external-browser` login keeps its token. In both modes, all databases in the process that use the same workspace, client and scopes share one token, so the user logs in once rather than once per database.
+
+  - `keyring`: also save the token in the OS keyring (macOS Keychain, Windows Credential Manager, or the Secret Service on Linux), so that later processes reuse it, refreshing it when it expires, until the identity provider rejects its refresh token. If no keyring is available, the token is only kept in memory.
+  - `memory`: keep the token in memory only, for the lifetime of the process.
+
+`databricks.oauth.external_browser.timeout`
+: **Values:** a positive Go duration such as `90s` or `2m`. **Default:** `1m`
+
+  How long `external-browser` login waits for the sign-in to finish before it fails.
 
 `databricks.oidc.client_id`
 : **Default:** (empty)
