@@ -114,3 +114,5 @@ require (
 	gopkg.in/ini.v1 v1.68.0 // indirect
 	gotest.tools/gotestsum v1.13.0 // indirect
 )
+
+replace github.com/databricks/databricks-sql-go => github.com/dbt-labs/databricks-sql-go v0.0.0-20261208150736-76c1dab23070

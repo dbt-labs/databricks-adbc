@@ -34,8 +34,6 @@ github.com/danieljoos/wincred v1.2.3 h1:v7dZC2x32Ut3nEfRH+vhoZGvN72+dQ/snVXo/vMF
 github.com/danieljoos/wincred v1.2.3/go.mod h1:6qqX0WNrS4RzPZ1tnroDzq9kY3fu1KwE7MRLQK4X0bs=
 github.com/databricks/databricks-sdk-go v0.208.0 h1:jTh5gL59NeacxC35uajyCx97lsuM7yoCMHjsFrmsyAE=
 github.com/databricks/databricks-sdk-go v0.208.0/go.mod h1:udBw6nxkaqa0fgPQ7ZW1kGFkltQncYx+qFJeVFmxtz8=
-github.com/databricks/databricks-sql-go v1.19.0 h1:lqUJuqQDQooTVTlgd6MsTqkvbQ8j2nXggvEswDbT+48=
-github.com/databricks/databricks-sql-go v1.19.0/go.mod h1:5ZFuo/F3TtZLtV8B3gnW3xyBE92AZt4DqQpLLoT8usQ=
 github.com/databricks/databricks-sql-kernel-bindings/lib/darwin_amd64 v1.5.0 h1:71SNwO91mPSTvppTrbq69H9mRste2XLa/mMAQJvu22Y=
 github.com/databricks/databricks-sql-kernel-bindings/lib/darwin_amd64 v1.5.0/go.mod h1:ceyJVgJAbNmkwc/2YMUNGuw2gd8nHZwZhP2xpN84VBg=
 github.com/databricks/databricks-sql-kernel-bindings/lib/darwin_arm64 v1.5.0 h1:oM4NLGjG47NkCHA389IetmQQ4jwkpVhjwFi/O1Udonk=
@@ -52,6 +50,8 @@ github.com/databricks/databricks-sql-kernel-bindings/lib/windows_arm64 v1.5.0 h1
 github.com/databricks/databricks-sql-kernel-bindings/lib/windows_arm64 v1.5.0/go.mod h1:Z8JD951Nk66P1J8hL6YhkyMp1YAnrRzxE2JMTYRblxc=
 github.com/davecgh/go-spew v1.1.0/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/davecgh/go-spew v1.1.1/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
+github.com/dbt-labs/databricks-sql-go v0.0.0-20261208150736-76c1dab23070 h1:wHiAVP1ib7r9UEudyOFC6lhnuv8I2Mt4ue2Ita3NyEY=
+github.com/dbt-labs/databricks-sql-go v0.0.0-20261208150736-76c1dab23070/go.mod h1:5ZFuo/F3TtZLtV8B3gnW3xyBE92AZt4DqQpLLoT8usQ=
 github.com/dnephin/pflag v1.0.7 h1:oxONGlWxhmUct0YzKTgrpQv9AUA1wtPBn7zuSjJqptk=
 github.com/dnephin/pflag v1.0.7/go.mod h1:uxE91IoWURlOiTUIA8Mq5ZZkAv3dPUfZNaT80Zm7OQE=
 github.com/dustin/go-humanize v1.1.0 h1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=
