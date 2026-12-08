@@ -69,6 +69,7 @@ type databaseImpl struct {
 	catalog        string
 	schema         string
 	userAgent      string
+	connectTimeout time.Duration
 
 	// Query options
 	queryTimeout        time.Duration
@@ -159,6 +160,10 @@ func (d *databaseImpl) resolveConnectionOptions() ([]dbsql.ConnOption, error) {
 
 	if d.queryTimeout > 0 {
 		opts = append(opts, dbsql.WithTimeout(d.queryTimeout))
+	}
+
+	if d.connectTimeout > 0 {
+		opts = append(opts, dbsql.WithConnectTimeout(d.connectTimeout))
 	}
 
 	if d.maxRows > 0 {
@@ -372,8 +377,30 @@ func (d *databaseImpl) getOrCreatePool(ctx context.Context, ping func(*sql.DB, c
 	return db, release, nil
 }
 
+// ping tests a new pool. databricks-sql-go's own ping runs "select 1" under a
+// fixed 60s deadline, which a warehouse that is still starting can miss however
+// long the connect timeout is. With a connect timeout set, the session open and
+// the query share that one deadline instead.
+func (d *databaseImpl) ping(db *sql.DB, ctx context.Context) error {
+	if d.connectTimeout <= 0 {
+		return db.PingContext(ctx)
+	}
+	ctx, cancel := context.WithTimeout(ctx, d.connectTimeout)
+	defer cancel()
+	conn, err := db.Conn(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = conn.Close() }()
+	rows, err := conn.QueryContext(ctx, "select 1")
+	if err != nil {
+		return err
+	}
+	return errors.Join(rows.Close(), rows.Err())
+}
+
 func (d *databaseImpl) Open(ctx context.Context) (adbc.ConnectionWithContext, error) {
-	db, release, err := d.getOrCreatePool(ctx, (*sql.DB).PingContext)
+	db, release, err := d.getOrCreatePool(ctx, d.ping)
 	if err != nil {
 		return nil, err
 	}
@@ -440,6 +467,11 @@ func (d *databaseImpl) GetOption(ctx context.Context, key string) (string, error
 	case OptionQueryTimeout:
 		if d.queryTimeout > 0 {
 			return d.queryTimeout.String(), nil
+		}
+		return "", nil
+	case OptionConnectTimeout:
+		if d.connectTimeout > 0 {
+			return d.connectTimeout.String(), nil
 		}
 		return "", nil
 	case OptionMaxRows:
@@ -580,6 +612,15 @@ func (d *databaseImpl) SetOption(ctx context.Context, key, value string) error {
 		d.schema = value
 	case OptionUserAgent:
 		d.userAgent = value
+	case OptionConnectTimeout:
+		timeout, err := time.ParseDuration(value)
+		if err != nil || timeout <= 0 {
+			return adbc.Error{
+				Code: adbc.StatusInvalidArgument,
+				Msg:  fmt.Sprintf("invalid connect timeout %q: must be a positive duration such as \"600s\"", value),
+			}
+		}
+		d.connectTimeout = timeout
 	case OptionQueryTimeout:
 		if value != "" {
 			timeout, err := time.ParseDuration(value)

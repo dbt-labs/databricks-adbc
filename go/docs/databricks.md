@@ -191,6 +191,11 @@ Examples:
 
   A client name added to the `User-Agent` of the driver's requests. Can also be supplied in a URI as the `userAgentEntry` query parameter.
 
+`databricks.connect_timeout`
+: **Default:** (empty: one attempt to open the session, and the usual 60s ping)
+
+  The deadline for establishing a connection, as a Go duration such as `600s`. Opening the session is retried until the deadline while the warehouse is still starting, and the first `select 1` shares the same deadline. Must be positive.
+
 `databricks.session_param.<name>`
 : **Values:** a string. **Default:** (not set)
 
