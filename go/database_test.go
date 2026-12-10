@@ -208,6 +208,46 @@ func connectorSessionParams(c driver.Connector) map[string]string {
 	return out
 }
 
+func TestConnectTimeoutOption(t *testing.T) {
+	ctx := context.Background()
+	db := newSessionParamDatabase()
+
+	got, err := db.GetOption(ctx, OptionConnectTimeout)
+	require.NoError(t, err)
+	require.Equal(t, "", got)
+
+	require.NoError(t, db.SetOption(ctx, OptionConnectTimeout, "600s"))
+	got, err = db.GetOption(ctx, OptionConnectTimeout)
+	require.NoError(t, err)
+	require.Equal(t, "10m0s", got)
+
+	for _, bad := range []string{"", "abc", "600", "0s", "-5s"} {
+		requireADBCStatus(t, db.SetOption(ctx, OptionConnectTimeout, bad), adbc.StatusInvalidArgument)
+		got, err = db.GetOption(ctx, OptionConnectTimeout)
+		require.NoError(t, err)
+		require.Equal(t, "10m0s", got, "bad value %q must not change the setting", bad)
+	}
+}
+
+func TestConnectTimeoutReachesConnector(t *testing.T) {
+	ctx := context.Background()
+	for _, tc := range []struct {
+		value string
+		want  time.Duration
+	}{{"", 0}, {"90s", 90 * time.Second}} {
+		db := newSessionParamDatabase()
+		if tc.value != "" {
+			require.NoError(t, db.SetOption(ctx, OptionConnectTimeout, tc.value))
+		}
+		opts, err := db.resolveConnectionOptions()
+		require.NoError(t, err)
+		connector, err := dbsql.NewConnector(opts...)
+		require.NoError(t, err)
+		cfg := reflect.ValueOf(connector).Elem().FieldByName("cfg").Elem()
+		require.Equal(t, int64(tc.want), cfg.FieldByName("ConnectTimeout").Int())
+	}
+}
+
 // newPoolTestDatabase sets the options for a pool that can be created without
 // a workspace; the tests replace the ping, which is where the login happens.
 func newPoolTestDatabase(t *testing.T) *databaseImpl {

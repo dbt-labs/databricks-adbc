@@ -54,6 +54,10 @@ const (
 	OptionSchema         = "databricks.schema"
 	OptionUserAgent      = "databricks.user_agent"
 
+	// OptionConnectTimeout bounds opening a session, retrying a warehouse that
+	// is still starting until the deadline. A Go duration, such as "600s".
+	OptionConnectTimeout = "databricks.connect_timeout"
+
 	// Query options
 	OptionQueryTimeout        = "databricks.query.timeout"
 	OptionMaxRows             = "databricks.query.max_rows"
